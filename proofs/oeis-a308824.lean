@@ -187,13 +187,7 @@ def sSO (m N : ℕ) : ℤ := nest m N 1 wSO
 def sT (m N : ℕ) : ℤ := nest m N 1 wT
 
 lemma sP_vanish (m N : ℕ) (h : N < m) : sP m N = 0 := nest_vanish m N 1 _ le_rfl h
-lemma sO_vanish (m N : ℕ) (h : N < m) : sO m N = 0 := nest_vanish m N 1 _ le_rfl h
 lemma sS_vanish (m N : ℕ) (h : N < m) : sS m N = 0 := nest_vanish m N 1 _ le_rfl h
-lemma sK_vanish (m N : ℕ) (h : N < m) : sK m N = 0 := nest_vanish m N 1 _ le_rfl h
-lemma sKO_vanish (m N : ℕ) (h : N < m) : sKO m N = 0 := nest_vanish m N 1 _ le_rfl h
-lemma sSO_vanish (m N : ℕ) (h : N < m) : sSO m N = 0 := nest_vanish m N 1 _ le_rfl h
-lemma sT_vanish (m N : ℕ) (h : N < m) : sT m N = 0 := nest_vanish m N 1 _ le_rfl h
-
 lemma wO_map_succ (l : List ℕ) : wO (l.map Nat.succ) = (l.length : ℤ) - wO l := by
   induction l with
   | nil => simp [wO]
@@ -221,22 +215,6 @@ lemma sP_succ (m N : ℕ) : sP (m+1) N =
     if m+1 ≤ N then sP (m+1) (N-(m+1)) + sP m (N-1) else 0 := by
   unfold sP; rw [nest_step]
 
-lemma sO_succ (m N : ℕ) : sO (m+1) N =
-    if m+1 ≤ N then ((m:ℤ)+1) * sP (m+1) (N-(m+1)) - sO (m+1) (N-(m+1)) + sP m (N-1) + sO m (N-1)
-    else 0 := by
-  unfold sO; rw [nest_step]
-  split_ifs with h
-  · have e1 : nest (m+1) (N-(m+1)) 1 (fun l => wO (l.map Nat.succ)) =
-        nest (m+1) (N-(m+1)) 1 (fun l => ((m:ℤ)+1) * 1 - wO l) := by
-      apply nest_cong; intro l hl _ _
-      rw [wO_map_succ, hl]; push_cast; ring
-    have e2 : nest m (N-1) 1 (fun l => wO (1 :: l)) = nest m (N-1) 1 (fun l => 1 + wO l) := by
-      apply nest_cong; intro l _ _ _
-      rw [wO_cons]; simp
-    rw [e1, e2, nest_sub, nest_add, nest_const]
-    unfold sP; simp only [mul_one]; ring
-  · rfl
-
 lemma sS_succ (m N : ℕ) : sS (m+1) N =
     if m+1 ≤ N then sS (m+1) (N-(m+1)) + sP (m+1) (N-(m+1)) + sP m (N-1) else 0 := by
   unfold sS; rw [nest_step]
@@ -251,27 +229,6 @@ lemma sS_succ (m N : ℕ) : sS (m+1) N =
       apply nest_cong; intro l _ _ _
       simp [wMin]
     rw [e1, e2, nest_add]
-    unfold sP; ring
-  · rfl
-
-lemma sSO_succ (m N : ℕ) : sSO (m+1) N =
-    if m+1 ≤ N then sP (m+1) (N-(m+1)) - sSO (m+1) (N-(m+1)) + sP m (N-1) else 0 := by
-  unfold sSO; rw [nest_step]
-  split_ifs with h
-  · have e1 : nest (m+1) (N-(m+1)) 1 (fun l => wSO (l.map Nat.succ)) =
-        nest (m+1) (N-(m+1)) 1 (fun l => 1 - wSO l) := by
-      apply nest_cong; intro l hl _ _
-      cases l with
-      | nil => simp at hl
-      | cons x l =>
-        simp only [wSO, List.map_cons, List.headD_cons]
-        rcases Nat.mod_two_eq_zero_or_one x with h | h
-        · simp [Nat.succ_eq_add_one, Nat.add_mod, h]
-        · simp [Nat.succ_eq_add_one, Nat.add_mod, h]
-    have e2 : nest m (N-1) 1 (fun l => wSO (1 :: l)) = nest m (N-1) 1 (fun _ => 1) := by
-      apply nest_cong; intro l _ _ _
-      simp [wSO]
-    rw [e1, e2, nest_sub]
     unfold sP; ring
   · rfl
 
@@ -291,42 +248,6 @@ lemma sK_succ (m N : ℕ) : sK (m+2) N =
     unfold sP sS; ring
   · rfl
 
-lemma sKO_succ (m N : ℕ) : sKO (m+2) N =
-    if m+2 ≤ N then sP (m+2) (N-(m+2)) - sKO (m+2) (N-(m+2)) + sSO (m+1) (N-1) else 0 := by
-  unfold sKO; rw [nest_step]
-  split_ifs with h
-  · have e1 : nest (m+2) (N-(m+2)) 1 (fun l => wKO (l.map Nat.succ)) =
-        nest (m+2) (N-(m+2)) 1 (fun l => 1 - wKO l) := by
-      apply nest_cong; intro l hl _ _
-      match l, hl with
-      | x :: y :: l, _ =>
-        simp only [wKO, List.map_cons, List.getD_cons_succ, List.getD_cons_zero]
-        rcases Nat.mod_two_eq_zero_or_one y with h | h
-        · simp [Nat.succ_eq_add_one, Nat.add_mod, h]
-        · simp [Nat.succ_eq_add_one, Nat.add_mod, h]
-    have e2 : nest (m+1) (N-1) 1 (fun l => wKO (1 :: l)) = nest (m+1) (N-1) 1 wSO := by
-      apply nest_cong; intro l _ _ _
-      cases l <;> simp [wKO, wSO]
-    rw [e1, e2, nest_sub]
-    unfold sP sSO; ring
-  · rfl
-
-lemma sT_succ (m N : ℕ) : sT (m+1) N =
-    if m+1 ≤ N then sT (m+1) (N-(m+1)) + ((m:ℤ)+1) * sP (m+1) (N-(m+1)) + sT m (N-1) + sP m (N-1)
-    else 0 := by
-  unfold sT; rw [nest_step]
-  split_ifs with h
-  · have e1 : nest (m+1) (N-(m+1)) 1 (fun l => wT (l.map Nat.succ)) =
-        nest (m+1) (N-(m+1)) 1 (fun l => wT l + ((m:ℤ)+1) * 1) := by
-      apply nest_cong; intro l hl _ _
-      rw [wT_map_succ, hl]; push_cast; ring
-    have e2 : nest m (N-1) 1 (fun l => wT (1 :: l)) = nest m (N-1) 1 (fun l => 1 + wT l) := by
-      apply nest_cong; intro l _ _ _
-      simp [wT]
-    rw [e1, e2, nest_add, nest_add, nest_const]
-    unfold sP; simp only [mul_one]; ring
-  · rfl
-
 open PowerSeries
 
 lemma ps_step (F H G : ℕ → ℤ) (m : ℕ) (hG : ∀ N, N < m → G N = 0)
@@ -343,9 +264,6 @@ lemma ps_step (F H G : ℕ → ℤ) (m : ℕ) (hG : ∀ N, N < m → G N = 0)
       rw [hG N (by omega)]
 
 lemma mk_add (u v : ℕ → ℤ) : mk (fun n => u n + v n) = mk u + mk v := by
-  ext n; simp [coeff_mk]
-
-lemma mk_sub (u v : ℕ → ℤ) : mk (fun n => u n - v n) = mk u - mk v := by
   ext n; simp [coeff_mk]
 
 lemma coeff_zmul (c : ℤ) (φ : ℤ⟦X⟧) (n : ℕ) : coeff n ((c : ℤ⟦X⟧) * φ) = c * coeff n φ := by
