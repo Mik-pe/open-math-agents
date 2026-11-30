@@ -219,7 +219,6 @@ private theorem front_step {l : List ℕ} {d e f : ℕ} (st : Front l d e f) :
         rw [hh]
         omega
 
-
 private theorem initial_second : Nat.nth (Admissible [1]) 1=21 := by
   let P (n : ℕ) := 1 < n ∧ (concat ([1]++[n])).reverse=concat ([1]++[n])
   change Nat.nth P 1=21
@@ -278,7 +277,6 @@ theorem tribonacci_lengths (n : ℕ) (hn : 1 ≤ n) :
     simp only [dstr,List.length_reverse,List.length_take] at h
     have hle := hs.de.le.trans (hs.ef.le.trans hs.fs)
     simpa [a,Nat.add_sub_cancel,min_eq_left hle] using h
-
 
 /-- One decimal term and the cumulative decimal word, indexed from zero. -/
 noncomputable def chunk (m : ℕ) := dstr ((terms m).getLastD 0)
@@ -340,33 +338,6 @@ private theorem coded_chunks : ∀ m, (chunk m).reverse=(tribWord m).map coded
   | m+3 => by
     rw [chunk_rec,List.reverse_append,List.reverse_append,tribWord_rec,List.map_append,List.map_append,
       coded_chunks m,coded_chunks (m+1),coded_chunks (m+2),List.append_assoc]
-
-/-- At every stage the decimal concatenation begins with the corresponding
-coded tribonacci iterate. Their lengths are unbounded. -/
-theorem cumulative_tribonacci_prefix (m : ℕ) :
-    (tribWord m).map coded <+: cumulative m := by
-  rw [← coded_chunks]
-  have hw : (cumulative m).reverse=cumulative m := by
-    match m with
-    | 0 => rfl
-    | 1 => simp only [cumulative,terms,initial_second]; decide +kernel
-    | k+2 => exact (all_front k).pal
-  obtain ⟨r,hr⟩ := chunk_suffix m
-  refine ⟨r.reverse,?_⟩
-  rw [← List.reverse_append,hr,hw]
-
-/-- Every finite digit position lies in one of the matched prefixes. -/
-theorem prefixes_unbounded (N : ℕ) : ∃ m, N ≤ (tribWord m).length := by
-  have grow (m : ℕ) : m ≤ trib (m+5) := by
-    induction m with
-    | zero => exact Nat.zero_le _
-    | succ m ih =>
-      have st := all_front m
-      exact Nat.succ_le_of_lt (lt_of_le_of_lt ih (st.de.trans st.ef))
-  refine ⟨N+2,?_⟩
-  have h := congrArg List.length (coded_chunks (N+2))
-  simp only [List.length_reverse,List.length_map,chunk_length] at h
-  exact h ▸ grow N
 
 end OMA.S_oeis_a357314.Proof
 
