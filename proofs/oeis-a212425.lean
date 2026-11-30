@@ -313,33 +313,6 @@ theorem supported_comp {m : ℕ} {c : ZMod m} {a f : PS R} (ha : Vanish a)
     rw [supported_pow h j n hp,mul_zero]
   · rw [g j hc,zero_mul]
 
-theorem canonical_support (k : ℕ) :
-    Supported (2*k) 1 (canonical R k).1 ∧ Supported (2*k) 2 (canonical R k).2 := by
-  let m:=2*k
-  have factor : (2:ZMod m)*(k:ZMod m)=0 := by
-    change (2:ZMod (2*k))*(k:ZMod (2*k))=0
-    simpa only [Nat.cast_mul,Nat.cast_ofNat] using ZMod.natCast_self (2*k)
-  have h (n : ℕ) : Supported m 1 (approximant R k n).1 ∧ Supported m 2 (approximant R k n).2 := by
-    induction n with
-    | zero => exact ⟨supported_zero _ _,supported_zero _ _⟩
-    | succ n h =>
-      obtain ⟨ha,hb⟩ := h
-      have hz:=(approx_normal (R:=R) k n).1
-      have ca:=supported_comp hz ha ha
-      have cb:=supported_comp hz ha hb
-      constructor
-      · apply supported_add (supported_X _)
-        apply supported_scale
-        simpa only [factor,add_zero] using supported_mul ca (supported_pow cb k)
-      · apply supported_add
-        · apply supported_sub
-          · simpa using supported_pow (supported_X (R:=R) m) 2
-          · simpa using supported_pow (supported_sub ha (supported_X m)) 2
-        · simpa only [Nat.cast_add,Nat.cast_one,mul_add,mul_one,factor,zero_add] using supported_pow cb (k+1)
-  constructor
-  · intro n hn; simp only [canonical,coeff_mk]; exact (h (n+1)).1 n hn
-  · intro n hn; simp only [canonical,coeff_mk]; exact (h (n+1)).2 n hn
-
 end
 end Conjectures.Reversion
 
@@ -462,11 +435,6 @@ theorem original_fixed {k : ℕ} {p : Pair ℚ} (h : Defines k p) : p=step k p :
       Nat.add_sub_cancel,Nat.reduceSubDiff,Nat.cast_ofNat,pow_one,mul_one]
     rw [show (C ((k+1:ℕ):ℚ):PS ℚ)=((k+1:ℕ):PS ℚ) by simp] at fa
     linear_combination 2*(derivative ℚ a)*fa
-
-theorem integer_origin {k : ℕ} (hk : 0<k) {p : Pair ℚ} (h : Defines k p) :
-    p=transfer (Int.castRingHom ℚ) (canonical ℤ k) := by
-  rw [transfer_canonical _ hk]
-  exact fixed_unique hk h.1 (canonical_normal _) (original_fixed h) (canonical_fixed hk)
 
 end
 end Conjectures.Reversion
